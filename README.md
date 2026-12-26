@@ -50,7 +50,7 @@ go build -o ingress-mdns .
 
 `--kubeconfig` and `--kubeconfig-dir` are mutually exclusive — pick one.
 
-With `--kubeconfig-dir`, the directory is polled every 10s: adding a kubeconfig file starts watching that cluster, removing one stops it and tears down its published mDNS entries. The cluster's name (for logs and internal keys) is its filename with the extension stripped, e.g. `prod.yaml` → `prod`. A kubeconfig that fails to parse is logged once and retried on the next poll — it doesn't stop the daemon or the other clusters.
+With `--kubeconfig-dir`, the directory is polled every 10s: adding a kubeconfig file starts watching that cluster, editing one restarts its watcher with the new config (a broken edit is logged and the old config stays in use), and removing one stops it and tears down its published mDNS entries. The cluster's name (for logs and internal keys) is its filename with the extension stripped, e.g. `prod.yaml` → `prod`. Names must be unique: with both `prod.yaml` and `prod.yml` present, the second is logged and ignored until the first is removed. A kubeconfig that fails to parse is logged once and retried on the next poll — it doesn't stop the daemon or the other clusters.
 
 ### Manual entries file
 
