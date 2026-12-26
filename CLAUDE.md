@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 # Build
-go build -o ingress-mdns main.go
+go build -o ingress-mdns .
 
 # Run
 ./ingress-mdns --kubeconfig ~/.kube/config

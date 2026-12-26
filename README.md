@@ -16,14 +16,14 @@ Only `.local` hostnames are published; non-`.local` rules are silently skipped (
 
 ## Requirements
 
-- Go 1.24+
+- Go 1.27+
 - A kubeconfig with read access to Ingress resources
 - The machine running `ingress-mdns` must be on the same LAN segment as the devices that need resolution
 
 ## Build
 
 ```bash
-go build -o ingress-mdns main.go
+go build -o ingress-mdns .
 ```
 
 ## Usage
@@ -46,6 +46,7 @@ go build -o ingress-mdns main.go
 | `--kubeconfig` | One of `--kubeconfig` / `--kubeconfig-dir` | Path to a single kubeconfig file |
 | `--kubeconfig-dir` | One of `--kubeconfig` / `--kubeconfig-dir` | Directory of kubeconfig files, one per cluster |
 | `--manual` | No | Path to JSON file with manual hostname→IP mappings |
+| `--ingress-ip` | No | Fallback IP for Ingresses with no load-balancer IP (without it, they are skipped) |
 
 `--kubeconfig` and `--kubeconfig-dir` are mutually exclusive — pick one.
 
@@ -102,7 +103,7 @@ sudo systemctl enable --now ingress-mdns
 ### Building packages locally
 
 ```bash
-GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o dist/ingress-mdns main.go
+GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o dist/ingress-mdns .
 ARCH=amd64 VERSION=0.0.1 nfpm package --config nfpm.yaml --packager deb --target dist/
 ARCH=amd64 VERSION=0.0.1 nfpm package --config nfpm.yaml --packager rpm --target dist/
 ```
@@ -134,7 +135,7 @@ WantedBy=multi-user.target
 
 ## Notes
 
-- If an Ingress has no load-balancer IP yet (e.g. pending), it is skipped. It will be picked up once the watch sees it updated.
+- If an Ingress has no load-balancer IP yet (e.g. pending), it is skipped unless `--ingress-ip` is set. It will be picked up once the watch sees it updated.
 - If the LB address is a hostname rather than an IP, `ingress-mdns` resolves it to IPv4 at processing time. IP changes only take effect on the next watch event or reconnect.
 - The watch connection auto-reconnects on error or disconnect — it re-lists all Ingresses first so no entries are missed.
 - mDNS is link-local only. This will not work across routed network segments.
